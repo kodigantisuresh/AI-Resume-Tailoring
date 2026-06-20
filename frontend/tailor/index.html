@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Tailor AI | Instant Alignment</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <main class="container">
+        <header class="hero">
+            <h1 class="gradient-text">Resume Tailor AI</h1>
+            <p class="subtitle">Match your resume to any job description in seconds using Groq Intelligence.</p>
+        </header>
+
+        <section class="upload-section">
+            <div class="glass-card">
+                <h2>1. Input Job Description</h2>
+                <div class="input-group">
+                    <textarea id="jd-text" placeholder="Paste the Job Description here..."></textarea>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2>2. Upload Your Resume</h2>
+                <div class="input-group">
+                    <div id="drop-zone" class="drop-zone">
+                        <p>Drag & Drop Resume or click to select</p>
+                        <input type="file" id="resume-file" accept=".pdf,.doc,.docx" hidden>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="action-zone">
+            <button id="tailor-btn" class="primary-btn">Process</button>
+        </div>
+
+        <section id="result-section" class="result-section hidden">
+            <div class="glass-card success-card">
+                <div class="icon-check">✓</div>
+                <h3>Resume Successfully Tailored!</h3>
+                <p id="result-message"></p>
+                <div id="modifications-list" class="modifications-list"></div>
+                <div class="result-actions">
+                    <a id="download-btn" href="#" class="download-link">Download (.docx)</a>
+                    <button id="preview-btn" class="secondary-btn">Open Preview</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Modal -->
+        <div id="preview-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Resume Preview</h3>
+                    <button id="close-preview" class="close-btn">&times;</button>
+                </div>
+                <div id="preview-container" class="preview-container">
+                    <!-- docx-preview will render here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="loader" class="loader-overlay hidden">
+            <div class="loader-content">
+                <div class="spinner"></div>
+                <p>AI is analyzing and rewriting...</p>
+            </div>
+        </div>
+    </main>
+    <!-- Include JSZip and docx-preview -->
+    <script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+    <script src="https://unpkg.com/docx-preview@0.1.15/dist/docx-preview.js"></script>
+    <script src="/static/script.js?v=3"></script>
+</body>
+</html>
