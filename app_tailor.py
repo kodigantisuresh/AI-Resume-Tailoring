@@ -18,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # Initialize service
 tailor_service = TailorService()
 

@@ -16,9 +16,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentDownloadUrl = null;
 
     dropZone.addEventListener('click', () => resumeInput.click());
-    // ... existing drop zone and input listeners ...
-    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('active'); });
+    
+    dropZone.addEventListener('dragover', (e) => { 
+        e.preventDefault(); 
+        dropZone.classList.add('active'); 
+    });
+    
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+    
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropZone.classList.remove('active');
@@ -39,12 +44,16 @@ document.addEventListener('DOMContentLoaded', () => {
     closePreview.addEventListener('click', () => {
         previewModal.classList.add('hidden');
         document.body.style.overflow = 'auto';
+        previewContainer.innerHTML = '';
     });
 
     previewModal.addEventListener('click', (e) => {
         if (e.target === previewModal) closePreview.click();
     });
 
+    // ============================================================
+    // PREVIEW - CORRECTLY Renders FULL DOCUMENT
+    // ============================================================
     previewBtn.addEventListener('click', async () => {
         if (!currentDownloadUrl) {
             alert("No tailored resume found. Please process again.");
@@ -55,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loader.classList.remove('hidden');
         
         try {
-            // Ensure docx library is loaded
+            // Check if docx library is loaded
             if (typeof docx === 'undefined') {
                 throw new Error("The preview library is still loading. Please wait a moment and try again.");
             }
@@ -65,25 +74,86 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const blob = await response.blob();
             
-            // Clear and prepare container
-            previewContainer.innerHTML = '<div id="rendering-msg" style="color: #1e293b; text-align: center; padding: 2rem;">Rendering Resume...</div>';
+            // Clear container and prepare it directly
+            previewContainer.innerHTML = '';
             
-            // Render the docx
-            await docx.renderAsync(blob, previewContainer);
+            // Set up the container for rendering - USE THE CONTAINER DIRECTLY
+            previewContainer.style.padding = '20px';
+            previewContainer.style.background = '#e2e8f0';
+            previewContainer.style.display = 'flex';
+            previewContainer.style.justifyContent = 'center';
+            previewContainer.style.alignItems = 'flex-start';
+            previewContainer.style.minHeight = '500px';
             
-            // Success - Show modal
-            const msg = document.getElementById('rendering-msg');
-            if (msg) msg.remove();
+            // Create an inner div for the document with proper styling
+            const docWrapper = document.createElement('div');
+            docWrapper.id = 'doc-wrapper';
+            docWrapper.style.width = '100%';
+            docWrapper.style.maxWidth = '1000px';
+            docWrapper.style.backgroundColor = '#ffffff';
+            docWrapper.style.padding = '40px 50px';
+            docWrapper.style.borderRadius = '8px';
+            docWrapper.style.boxShadow = '0 20px 50px rgba(0,0,0,0.3)';
+            docWrapper.style.minHeight = '100vh';
+            docWrapper.style.height = 'auto';
             
+            // Add loading text
+            const loadingText = document.createElement('p');
+            loadingText.textContent = 'Rendering resume...';
+            loadingText.style.textAlign = 'center';
+            loadingText.style.color = '#64748b';
+            loadingText.style.padding = '40px 0';
+            docWrapper.appendChild(loadingText);
+            
+            // Append the wrapper to the container
+            previewContainer.appendChild(docWrapper);
+            
+            // Now render the blob into the wrapper - PASS THE WRAPPER DIRECTLY
+            await docx.renderAsync(blob, docWrapper);
+            
+            // Remove loading text if it exists
+            const loadingEl = docWrapper.querySelector('p');
+            if (loadingEl && loadingEl.textContent === 'Rendering resume...') {
+                loadingEl.remove();
+            }
+            
+            // Ensure all content is visible
+            const rendered = docWrapper.querySelector('.docx-wrapper');
+            if (rendered) {
+                rendered.style.height = 'auto';
+                rendered.style.maxHeight = 'none';
+                rendered.style.overflow = 'visible';
+            }
+            
+            docWrapper.style.height = 'auto';
+            docWrapper.style.maxHeight = 'none';
+            docWrapper.style.overflow = 'visible';
+            
+            // Show the modal
             loader.classList.add('hidden');
             previewModal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+            
             console.log("DEBUG: Preview rendered successfully.");
             
         } catch (err) {
             loader.classList.add('hidden');
             console.error('Preview error:', err);
-            alert(`Preview Error: ${err.message}`);
+            
+            // Fallback: Show error in modal
+            previewContainer.innerHTML = `
+                <div style="text-align: center; padding: 3rem; background: white; border-radius: 12px; max-width: 600px; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                    <h3 style="color: #ef4444; margin-bottom: 1rem;">⚠️ Preview Error</h3>
+                    <p style="color: #64748b; margin-bottom: 1rem;">${err.message || 'Failed to render the document preview.'}</p>
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">You can still download the tailored resume using the Download button.</p>
+                    <button onclick="document.getElementById('close-preview').click()" 
+                            style="background: #6366f1; color: white; border: none; padding: 0.8rem 2rem; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        Close
+                    </button>
+                </div>
+            `;
+            previewModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
         }
     });
 
@@ -108,10 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
             resultSection.classList.remove('hidden');
             resultMessage.textContent = data.message;
             
-            // Clear previous mods
             modsList.innerHTML = '';
             
-            // 1. Show Detected Missing Skills
             if (data.missing_skills && data.missing_skills.length > 0) {
                 const skillsDiv = document.createElement('div');
                 skillsDiv.className = 'skills-info';
@@ -125,7 +193,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 modsList.appendChild(skillsDiv);
             }
 
-            // 2. Show New Additions (Modifications)
             if (data.modifications && Object.keys(data.modifications).length > 0) {
                 const additionsHeader = document.createElement('h4');
                 additionsHeader.textContent = 'Auto-Generated Additions to Projects:';
@@ -187,9 +254,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Handle Enter keypress
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
-            // If in textarea, allow newline with Enter, 
-            // but if focused elsewhere or no text, could trigger Process.
-            // For now, let's make it simple: trigger Process if not in textarea.
             if (document.activeElement.tagName !== 'TEXTAREA') {
                 e.preventDefault();
                 tailorBtn.click();
