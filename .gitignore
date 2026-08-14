@@ -8,7 +8,18 @@ env/
 venv/
 *.so
 
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+uploads/
+*.docx
+
 # Environment files
+# Environment files
+.env
+.env.local
 .env
 .env.local
 .env.*.local
